@@ -176,11 +176,11 @@ npm i -D @cucumber/cucumber tsx ajv
 
 Windows:
 ```
-mkdir api\clients, api\fixtures, api\data, api\schemas, tests\booking, tests\posts, tests\contoh, features\steps, features\support
+mkdir api\requests, api\data, api\schemas, tests\booking, tests\posts, tests\contoh, features\steps, features\support
 ```
 Mac:
 ```
-mkdir -p api/clients api/fixtures api/data api/schemas tests/booking tests/posts tests/contoh features/steps features/support
+mkdir -p api/requests api/data api/schemas tests/booking tests/posts tests/contoh features/steps features/support
 ```
 
 **Langkah 6. Tambah perintah singkat di `package.json`**
@@ -202,12 +202,14 @@ Bagian `"scripts"` diisi:
 | `.env.dev` dan `.env.example` | Alamat API dan token |
 | `.gitignore` | Daftar file yang tidak ikut disimpan di Git |
 | `tsconfig.json` | Pengaturan TypeScript |
-| `api/clients/posts.client.ts` | Kumpulan perintah ke endpoint `/posts` |
-| `api/fixtures/index.ts` | Menyediakan client agar mudah dipakai di test |
+| `api/routes.ts` | Daftar semua endpoint di satu tempat |
+| `api/constants.ts` | Nilai tetap: base URL, akun contoh, batas waktu respons |
+| `api/requests/posts.requests.ts` | Satu fungsi per endpoint `/posts` |
+| `api/requests/pokemon.requests.ts` | Fungsi untuk PokeAPI |
 | `api/data/posts.data.ts` | Data contoh untuk test |
 | `tests/posts/posts.spec.ts` | Test Playwright untuk posts |
 | `tests/booking/booking.spec.ts` | Test lanjutan Playwright (Restful-Booker) |
-| `api/clients/booking.client.ts` | Client booking: login, token, CRUD |
+| `api/requests/booking.requests.ts` | Satu fungsi per endpoint booking: login, token, CRUD |
 | `api/schemas/booking.schema.ts` | Validasi struktur response (JSON Schema) |
 | `api/data/booking.data.ts` | Pembuat data booking unik |
 | `features/booking.feature` | Skenario Cucumber untuk booking |
@@ -364,6 +366,37 @@ Temuan dari uji coba API ini yang perlu diketahui tim:
 Jalankan dengan `npm run test:bdd`. Hanya skenario data-driven ini: `npx cucumber-js --tags @outline`.
 
 ---
+### 5.6 Pola penulisan request: satu fungsi per endpoint
+
+Semua pemanggilan API ditulis sebagai fungsi kecil di `api/requests/`, dengan pola yang sama:
+
+```ts
+export const postCreateBooking = (api: APIRequestContext, parameter: BookingParameter) =>
+  api.post(ROUTES.BOOKING, { data: toBookingBody(parameter) });
+
+export const patchBooking = (api: APIRequestContext, parameter: BookingParameter) =>
+  api.patch(bookingPath(parameter), { headers: authHeaders(parameter), data: toBookingBody(parameter) });
+```
+
+| Bagian | Penjelasan |
+|---|---|
+| `api` | Koneksi Playwright (`request`) yang dikirim dari test atau step |
+| `parameter` | Satu objek berisi semua nilai: `booking_id`, `token`, `firstname`, dan seterusnya. Isi hanya yang perlu |
+| `ROUTES.BOOKING_BY_ID` | Alamat endpoint diambil dari `api/routes.ts`. Placeholder `:booking_id` diganti saat dipanggil |
+| `MOCK_DATA`, `BASE_URL` | Nilai tetap diambil dari `api/constants.ts` |
+| Field kosong | Field yang tidak diisi tidak ikut terkirim. Karena itu tes "tanpa field wajib" cukup menghapus field dari `parameter` |
+| Tanpa `token` | Header otorisasi tidak dikirim. Dipakai untuk tes "tanpa login" |
+
+Contoh pemakaian di test:
+```ts
+const res = await patchBooking(request, { booking_id: 10, token, firstname: 'Budi' });
+```
+
+Token dan ID booking **tidak disimpan di variabel global**. Di Playwright token dibuat per test lewat fixture, dan di Cucumber disimpan di `World` per skenario. Dengan begitu test yang berjalan paralel tidak saling menimpa.
+
+Catatan: `tests/contoh/pokemon.spec.ts` sengaja tetap memanggil API langsung, karena fungsinya sebagai contoh belajar paling sederhana.
+
+---
 ## 6. Menambah test baru
 
 ### Cara A: Cucumber (paling mudah untuk non-teknis)
@@ -382,8 +415,8 @@ Selama kalimatnya memakai pola yang sudah ada, **tidak perlu menulis kode**.
 
 ### Cara B: Playwright untuk endpoint baru
 
-1. Buat `api/clients/users.client.ts` (salin dari `posts.client.ts`, ganti `/posts` menjadi `/users`).
-2. Daftarkan di `api/fixtures/index.ts`, misalnya `users: UsersClient`.
+1. Tambah endpoint di `api/routes.ts`, misalnya `USERS: '/users'` dan `USER_BY_ID: '/users/:user_id'`.
+2. Buat `api/requests/users.requests.ts` dengan satu fungsi per endpoint (salin pola dari `posts.requests.ts`).
 3. Buat `tests/users/users.spec.ts` berdasarkan `posts.spec.ts`.
 4. Jalankan `npm test`.
 
@@ -600,12 +633,14 @@ Setelah mengubah dependency, jalankan `npm run test:all`, lalu commit **`package
 ```
 .
 ├── api/
-│   ├── clients/posts.client.ts
-│   ├── clients/booking.client.ts
+│   ├── routes.ts
+│   ├── constants.ts
+│   ├── requests/posts.requests.ts
+│   ├── requests/booking.requests.ts
+│   ├── requests/pokemon.requests.ts
 │   ├── data/posts.data.ts
 │   ├── data/booking.data.ts
-│   ├── schemas/booking.schema.ts
-│   └── fixtures/index.ts
+│   └── schemas/booking.schema.ts
 ├── features/
 │   ├── pokemon.feature
 │   ├── booking.feature

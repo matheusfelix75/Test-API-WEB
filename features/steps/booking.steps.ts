@@ -1,25 +1,35 @@
 import { Given, When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import { ApiWorld } from '../support/world';
-import { BookingClient } from '../../api/clients/booking.client';
+import { BASE_URL } from '../../api/constants';
+import {
+  deleteBooking,
+  getAuthToken,
+  getBookingById,
+  getBookingList,
+  patchBooking,
+  postAuth,
+  postCreateBooking,
+  putBooking,
+  toBookingBody,
+} from '../../api/requests/booking.requests';
 import { buildBooking } from '../../api/data/booking.data';
 import { bookingSchema, createdBookingSchema, validateSchema } from '../../api/schemas/booking.schema';
 
 // ---------- GIVEN (persiapan) ----------
 
 Given('saya menggunakan layanan Restful-Booker', async function (this: ApiWorld) {
-  await this.connect(process.env.BOOKER_URL ?? 'https://restful-booker.herokuapp.com');
-  this.booking = new BookingClient(this.api);
+  await this.connect(BASE_URL.BOOKER);
 });
 
 Given('saya sudah login sebagai admin', async function (this: ApiWorld) {
-  const res = await this.booking.login();
-  expect(res.status()).toBe(200);
+  this.token = await getAuthToken(this.api);
+  expect(this.token).toEqual(expect.any(String));
 });
 
 Given('saya sudah memiliki sebuah booking', async function (this: ApiWorld) {
   this.bookingData = buildBooking();
-  const res = await this.booking.create(this.bookingData);
+  const res = await postCreateBooking(this.api, this.bookingData);
   expect(res.status()).toBe(200);
   this.bookingId = (await res.json()).bookingid;
   this.createdIds.push(this.bookingId!);
@@ -28,14 +38,14 @@ Given('saya sudah memiliki sebuah booking', async function (this: ApiWorld) {
 // ---------- WHEN (aksi) ----------
 
 When('saya login dengan username {string} dan password {string}', async function (this: ApiWorld, u: string, p: string) {
-  this.response = await this.booking.login(u, p);
+  this.response = await postAuth(this.api, { username: u, password: p });
 });
 
 When(
   'saya membuat booking baru atas nama {string} {string} dengan total harga {string}',
   async function (this: ApiWorld, depan: string, belakang: string, harga: string) {
     this.bookingData = buildBooking({ firstname: depan, lastname: belakang, totalprice: Number(harga) });
-    this.response = await this.booking.create(this.bookingData);
+    this.response = await postCreateBooking(this.api, this.bookingData);
     const body = await this.response.json();
     if (body.bookingid) {
       this.bookingId = body.bookingid;
@@ -45,35 +55,35 @@ When(
 );
 
 When('saya membaca booking tersebut', async function (this: ApiWorld) {
-  this.response = await this.booking.get(this.bookingId!);
+  this.response = await getBookingById(this.api, { booking_id: this.bookingId });
 });
 
 When('saya membaca booking dengan id {int}', async function (this: ApiWorld, id: number) {
-  this.response = await this.booking.get(id);
+  this.response = await getBookingById(this.api, { booking_id: id });
 });
 
 When('saya mencari booking berdasarkan nama belakang booking tersebut', async function (this: ApiWorld) {
-  this.response = await this.booking.list({ lastname: this.bookingData!.lastname });
+  this.response = await getBookingList(this.api, { lastname: this.bookingData!.lastname });
 });
 
 When(
   'saya mengubah booking menjadi nama depan {string} dengan total harga {string}',
   async function (this: ApiWorld, depan: string, harga: string) {
     const baru = buildBooking({ firstname: depan, totalprice: Number(harga) });
-    this.response = await this.booking.update(this.bookingId!, baru);
+    this.response = await putBooking(this.api, { ...baru, booking_id: this.bookingId, token: this.token });
   },
 );
 
 When('saya mengubah sebagian nama depan booking menjadi {string}', async function (this: ApiWorld, depan: string) {
-  this.response = await this.booking.patch(this.bookingId!, { firstname: depan });
+  this.response = await patchBooking(this.api, { booking_id: this.bookingId, token: this.token, firstname: depan });
 });
 
 When('saya menghapus booking tersebut', async function (this: ApiWorld) {
-  this.response = await this.booking.remove(this.bookingId!);
+  this.response = await deleteBooking(this.api, { booking_id: this.bookingId, token: this.token });
 });
 
 When('saya menghapus booking tersebut tanpa token', async function (this: ApiWorld) {
-  this.response = await this.booking.remove(this.bookingId!, false);
+  this.response = await deleteBooking(this.api, { booking_id: this.bookingId });
 });
 
 // ---------- THEN (pengecekan) ----------
@@ -95,7 +105,7 @@ Then('booking id harus terbentuk', async function (this: ApiWorld) {
 });
 
 Then('data booking pada response harus sesuai dengan yang dikirim', async function (this: ApiWorld) {
-  expect((await this.response.json()).booking).toMatchObject(this.bookingData!);
+  expect((await this.response.json()).booking).toMatchObject(toBookingBody(this.bookingData!));
 });
 
 Then('struktur data booking harus valid', async function (this: ApiWorld) {

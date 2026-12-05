@@ -2,6 +2,7 @@ import { When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import { ApiWorld } from '../support/world';
 import { buildBooking } from '../../api/data/booking.data';
+import { BookingParameter, getBookingList, patchBooking, postCreateBooking } from '../../api/requests/booking.requests';
 
 // Step khusus untuk booking-outline.feature (data-driven).
 
@@ -13,9 +14,10 @@ When(
       lastname: belakang,
       totalprice: Number(harga),
       depositpaid: deposit === 'true',
-      bookingdates: { checkin, checkout },
+      checkin,
+      checkout,
     });
-    this.response = await this.booking.create(this.bookingData);
+    this.response = await postCreateBooking(this.api, this.bookingData);
     const body = await this.response.json();
     if (body.bookingid) {
       this.bookingId = body.bookingid;
@@ -26,9 +28,15 @@ When(
 
 When('saya membuat booking tanpa field {string}', async function (this: ApiWorld, field: string) {
   const data: Record<string, unknown> = { ...buildBooking() };
-  delete data[field];
+  if (field === 'bookingdates') {
+    // "bookingdates" di API terdiri dari checkin dan checkout.
+    delete data['checkin'];
+    delete data['checkout'];
+  } else {
+    delete data[field];
+  }
   // Respons error (500) bukan JSON, jadi tidak dibaca di sini.
-  this.response = await this.booking.create(data);
+  this.response = await postCreateBooking(this.api, data as BookingParameter);
 });
 
 Then('login harus {word}', async function (this: ApiWorld, hasil: string) {
@@ -45,18 +53,19 @@ Then('login harus {word}', async function (this: ApiWorld, hasil: string) {
 });
 
 When('saya mencari booking dengan filter {string} sesuai booking tersebut', async function (this: ApiWorld, filter: string) {
-  const query: Record<string, string> = {};
+  const query: Record<string, unknown> = {};
   for (const nama of filter.split(',')) {
     const kunci = nama.trim() as 'firstname' | 'lastname';
     query[kunci] = this.bookingData![kunci];
   }
-  this.response = await this.booking.list(query);
+  this.response = await getBookingList(this.api, query as BookingParameter);
 });
 
 When('saya mengubah field {string} booking menjadi {string}', async function (this: ApiWorld, field: string, nilai: string) {
   // Angka dikirim sebagai angka, bukan teks.
   const value = field === 'totalprice' ? Number(nilai) : nilai;
-  this.response = await this.booking.patch(this.bookingId!, { [field]: value });
+  const parameter = { booking_id: this.bookingId, token: this.token, [field]: value } as BookingParameter;
+  this.response = await patchBooking(this.api, parameter);
 });
 
 Then('field {string} pada response harus {string}', async function (this: ApiWorld, field: string, nilai: string) {
