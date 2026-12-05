@@ -1,0 +1,26 @@
+{
+  "cucumberautocomplete.steps": [
+    "features/steps/**/*.ts"
+  ],
+  "cucumberautocomplete.features": [
+    "features/**/*.feature"
+  ],
+  "cucumberautocomplete.strictGherkinCompletion": false,
+  "cucumberautocomplete.smartSnippets": true,
+  "cucumberautocomplete.stepsInvariants": true,
+  "cucumberautocomplete.customParameters": [],
+  "cucumberautocomplete.onTypeFormat": true,
+  "cucumberautocomplete.gherkinDefinitionPart": "(Given|When|Then|And|But)\\(",
+
+  "cucumber.features": [
+    "features/**/*.feature"
+  ],
+  "cucumber.glue": [
+    "features/steps/**/*.ts",
+    "features/support/*.ts"
+  ],
+
+  "files.associations": {
+    "*.feature": "feature"
+  }
+}
