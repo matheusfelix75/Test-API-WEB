@@ -17,6 +17,7 @@ Panduan ini untuk orang non-teknis. Ikuti urutan dari atas ke bawah. Tersedia un
 10. [Kamus istilah](#10-kamus-istilah)
 11. [Git: menyimpan dan membagikan pekerjaan](#11-git-menyimpan-dan-membagikan-pekerjaan)
 12. [Laporan online untuk non-teknis](#12-laporan-online-yang-bisa-dibaca-non-teknis-github-pages)
+13. [Daftar dependency](#13-daftar-dependency-alat-yang-dipakai)
 
 ---
 
@@ -492,6 +493,70 @@ Cara manual: `npm test`, `npm run test:bdd`, `npm run report`, lalu buka `report
 
 ### 12.3 Jika laporan menunjukkan merah
 Jangan panik. Artinya ada pemeriksaan yang hasilnya berbeda dari harapan. Klik tautan laporan detail untuk melihat penyebabnya, lalu hubungi tim QA. Penyebab umum: API sedang bermasalah atau ada perubahan perilaku API.
+
+---
+## 13. Daftar dependency (alat yang dipakai)
+
+Semua dependency di bawah ini hanya dipakai untuk pengujian (devDependencies). Versi persisnya terkunci di `package-lock.json`, dan semuanya terpasang otomatis lewat `npm install`.
+
+### 13.1 Package npm
+
+| Package | Versi | Fungsi | Dipakai di |
+|---|---|---|---|
+| `@playwright/test` | ^1.65.2 | Mengirim request ke API, menjalankan test, dan membuat laporan. Juga menyediakan `expect` untuk pengecekan | Playwright dan Cucumber |
+| `@cucumber/cucumber` | ^13.3.0 | Menjalankan skenario berformat Given, When, Then dari file `.feature` | Folder `features/` |
+| `ajv` | ^8.20.0 | Memvalidasi struktur response dengan JSON Schema | `api/schemas/` |
+| `dotenv` | ^18.0.10 | Membaca alamat API dan token dari file `.env.*` | `playwright.config.ts` |
+| `typescript` | ^7.0.2 | Bahasa pemrograman yang dipakai (`.ts`), memberi pengecekan tipe data | Seluruh kode |
+| `tsx` | ^4.23.15 | Menjalankan file TypeScript langsung oleh Cucumber, tanpa kompilasi manual | `cucumber.js` |
+| `@types/node` | ^26.6.11 | Definisi tipe untuk fitur Node.js (`process`, `fs`, dan lainnya) agar editor tidak menandai error | Seluruh kode |
+
+Lihat daftar terpasang kapan saja dengan `npm ls --depth=0`.
+
+### 13.2 Software yang harus ada di komputer
+
+| Software | Versi | Fungsi |
+|---|---|---|
+| Node.js | 20 atau lebih baru (dipakai: 22) | Menjalankan semuanya. Sudah termasuk `npm` |
+| Git | Versi terbaru | Menyimpan dan membagikan kode |
+| Editor (VS Code atau Kiro) | Bebas | Membaca dan mengedit file |
+| Browser (Chrome, Edge, Safari) | Bebas | Membuka laporan HTML |
+
+Browser untuk Playwright **tidak perlu** diunduh, karena yang diuji adalah API.
+
+### 13.3 Layanan eksternal
+
+| Layanan | Alamat | Dipakai untuk |
+|---|---|---|
+| JSONPlaceholder | https://jsonplaceholder.typicode.com | Contoh CRUD posts |
+| PokeAPI | https://pokeapi.co | Contoh pemula |
+| Restful-Booker | https://restful-booker.herokuapp.com | Contoh lanjutan: login, token, booking |
+| GitHub dan GitHub Pages | https://github.com | Menyimpan kode dan menerbitkan laporan online |
+
+Layanan di atas milik pihak ketiga yang gratis dan publik. Jika salah satunya sedang down, test yang memakainya bisa gagal tanpa ada kesalahan di kode kita.
+
+### 13.4 Dependency di GitHub Actions
+
+File `.github/workflows/test-report.yml` memakai:
+
+| Action | Fungsi |
+|---|---|
+| `actions/checkout@v4` | Mengambil kode |
+| `actions/setup-node@v4` | Memasang Node.js 22 dan cache npm |
+| `actions/configure-pages@v5` | Menyiapkan GitHub Pages |
+| `actions/upload-pages-artifact@v3` | Mengunggah folder `report/` |
+| `actions/deploy-pages@v4` | Menerbitkan laporan ke web |
+
+### 13.5 Menambah atau memperbarui dependency
+
+| Tujuan | Perintah |
+|---|---|
+| Tambah package untuk pengujian | `npm i -D nama-package` |
+| Cek package yang punya versi baru | `npm outdated` |
+| Perbarui satu package | `npm update nama-package` |
+| Cek kerentanan keamanan | `npm audit` |
+
+Setelah mengubah dependency, jalankan `npm run test:all`, lalu commit **`package.json` dan `package-lock.json` bersama-sama**.
 
 ---
 ## Struktur project
