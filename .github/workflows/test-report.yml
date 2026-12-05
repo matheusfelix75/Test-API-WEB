@@ -32,6 +32,8 @@ jobs:
 
       - run: npm ci
 
+      - name: Pasang browser untuk tes WEB
+        run: npx playwright install --with-deps chromium
       - name: Siapkan file environment
         run: cp .env.example .env.dev
 

@@ -1,9 +1,11 @@
 {
   "cucumberautocomplete.steps": [
-    "api/features/steps/**/*.ts"
+    "api/features/steps/**/*.ts",
+    "web/features/steps/**/*.ts"
   ],
   "cucumberautocomplete.features": [
-    "api/features/**/*.feature"
+    "api/features/**/*.feature",
+    "web/features/**/*.feature"
   ],
   "cucumberautocomplete.strictGherkinCompletion": false,
   "cucumberautocomplete.smartSnippets": true,
@@ -13,10 +15,12 @@
   "cucumberautocomplete.gherkinDefinitionPart": "(Given|When|Then|And|But)\\(",
 
   "cucumber.features": [
-    "api/features/**/*.feature"
+    "api/features/**/*.feature",
+    "web/features/**/*.feature"
   ],
   "cucumber.glue": [
     "api/features/steps/**/*.ts",
+    "web/features/steps/**/*.ts",
     "api/features/support/*.ts"
   ],
 

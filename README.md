@@ -534,6 +534,30 @@ Catatan:
 - File Excel (`.xlsx`) tidak dipakai langsung. CSV dipilih karena perubahannya terlihat per baris saat review di Git, tidak butuh library tambahan, dan mudah diselesaikan jika dua orang mengedit bersamaan.
 
 ---
+### 5.9 Tes WEB, API, dan gabungan (pakai Tag)
+
+Setiap skenario Cucumber diberi tag di baris paling atas:
+
+| Tag | Artinya | Lokasi |
+|---|---|---|
+| `@api` | Tes API saja | `api/features/` |
+| `@web` | Tes tampilan web (browser Chromium) | `web/features/` |
+| `@api @web` | Gabungan: data disiapkan lewat API, hasilnya dicek di web | `web/features/notes-integration.feature` |
+
+Perintah:
+
+| Perintah | Yang dijalankan |
+|---|---|
+| `npm run test:api` | Semua yang ber-tag `@api` (termasuk gabungan) |
+| `npm run test:web` | Semua yang ber-tag `@web` (termasuk gabungan) |
+| `npm run test:integration` | Hanya skenario gabungan (punya `@api` dan `@web`) |
+| `npm run test:bdd -- --tags "@api or @web"` | Menjalankan keduanya sekaligus |
+
+Browser tampil saat tes jalan: `$env:HEADED=1` (PowerShell), lalu jalankan perintah di atas. Pertama kali, jalankan `npx playwright install chromium`.
+
+Situs publik yang dipakai (tanpa login/kunci khusus):
+- https://www.saucedemo.com : web murni (`@web`). User `standard_user` / `secret_sauce`.
+- https://practice.expandtesting.com/notes/app (web) dan https://practice.expandtesting.com/notes/api (API): dipakai untuk skenario gabungan. Akun dibuat otomatis lewat API dan dihapus setelah tes.
 ## 6. Menambah test baru
 
 ### Cara A: Cucumber (paling mudah untuk non-teknis)

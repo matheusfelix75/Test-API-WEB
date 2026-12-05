@@ -1,7 +1,8 @@
 import { setWorldConstructor, World, After, setDefaultTimeout } from '@cucumber/cucumber';
-import { request, APIRequestContext, APIResponse } from '@playwright/test';
+import { request, APIRequestContext, APIResponse, Browser, Page } from '@playwright/test';
 import { BookingParameter, deleteBooking, getAuthToken } from '../../requests/booking.requests';
 import { PetParameter, deleteOrder, deletePet } from '../../requests/petstore.requests';
+import { NotesParameter, deleteAccount } from '../../requests/notes.requests';
 
 setDefaultTimeout(30_000);
 
@@ -23,6 +24,14 @@ export class ApiWorld extends World {
   createdPetIds: number[] = [];
   createdOrderIds: number[] = [];
 
+  // Khusus fitur Notes (API + WEB)
+  notesUser?: NotesParameter;
+  noteTitle?: string;
+
+  // Khusus tes WEB (diisi oleh hook di web/features/support/hooks.ts)
+  browser?: Browser;
+  page!: Page;
+
   /** Membuka koneksi ke sebuah API. Dipanggil dari step "Given". */
   async connect(baseURL: string) {
     this.api = await request.newContext({ baseURL });
@@ -38,5 +47,7 @@ After(async function (this: ApiWorld) {
   }
   for (const id of this.createdOrderIds) await deleteOrder(this.api, { order_id: id });
   for (const id of this.createdPetIds) await deletePet(this.api, { pet_id: id });
+  if (this.api && this.notesUser?.token) await deleteAccount(this.api, { token: this.notesUser.token });
   await this.api?.dispose();
 });
+

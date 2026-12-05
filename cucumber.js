@@ -1,7 +1,7 @@
 const common = {
-  paths: ['api/features/**/*.feature'],
+  paths: ['api/features/**/*.feature', 'web/features/**/*.feature'],
   requireModule: ['tsx/cjs'],
-  require: ['api/features/**/*.ts'],
+  require: ['api/features/**/*.ts', 'web/features/**/*.ts'],
 };
 
 module.exports = {

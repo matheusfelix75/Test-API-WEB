@@ -1,3 +1,4 @@
+@api
 Feature: Pemesanan (Booking) pada Restful-Booker
 
   Scenario: Login dengan kredensial benar

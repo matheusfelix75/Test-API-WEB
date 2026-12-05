@@ -1,4 +1,4 @@
-@petstore
+@api @petstore
 Feature: Petstore API berdasarkan dokumentasi Swagger
   Sumber dokumentasi: https://petstore.swagger.io (Swagger 2.0).
   Salinan dokumentasi: api/swagger/petstore.swagger.json

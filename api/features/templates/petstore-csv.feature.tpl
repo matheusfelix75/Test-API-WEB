@@ -1,4 +1,4 @@
-@petstore @csv
+@api @petstore @csv
 Feature: Petstore dengan data dari file CSV
   Tabel Examples diambil dari file CSV, sehingga data uji bisa diedit di Excel tanpa menyentuh file feature.
   Template ini diubah menjadi api/features/generated/petstore-csv.feature sebelum test dijalankan.

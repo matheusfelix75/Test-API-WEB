@@ -1,3 +1,4 @@
+@api
 Feature: Data Pokemon
 
   Scenario: Minta data Pikachu

@@ -12,7 +12,13 @@
     "test:known-issue": "cucumber-js -p known_issue",
     "generate:features": "node scripts/generate-features.js",
     "pretest:bdd": "npm run generate:features",
-    "pretest:known-issue": "npm run generate:features"
+    "pretest:known-issue": "npm run generate:features",
+    "test:api": "cucumber-js --tags @api",
+    "test:web": "cucumber-js --tags @web",
+    "test:integration": "cucumber-js --tags \"@api and @web\"",
+    "pretest:api": "npm run generate:features",
+    "pretest:web": "npm run generate:features",
+    "pretest:integration": "npm run generate:features"
   },
   "keywords": [],
   "author": "",

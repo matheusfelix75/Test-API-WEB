@@ -1,4 +1,4 @@
-@outline
+@api @outline
 Feature: Booking dengan data-driven (Scenario Outline + Examples)
 
   Scenario Outline: Membuat booking dengan berbagai data yang valid
