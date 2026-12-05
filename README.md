@@ -361,7 +361,7 @@ Temuan dari uji coba API ini yang perlu diketahui tim:
 - Field wajib yang hilang membalas **500** (error server), padahal seharusnya **400** (permintaan salah).
 - API menerima harga negatif, harga berupa teks, dan tanggal yang tidak valid dengan status **200**. Belum ada validasi data, jadi tidak ada skenario penolakan untuk kasus ini.
 
-Jalankan dengan `npm run test:bdd`. Hanya file ini: `npx cucumber-js --paths features/booking-outline.feature`.
+Jalankan dengan `npm run test:bdd`. Hanya skenario data-driven ini: `npx cucumber-js --tags @outline`.
 
 ---
 ## 6. Menambah test baru
