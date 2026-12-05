@@ -124,7 +124,8 @@ API_TOKEN=
 | Test Cucumber (skenario bahasa Indonesia) | `npm run test:bdd` |
 | Satu file saja | `npx playwright test tests/contoh/pokemon.spec.ts` |
 | Buka report visual | `npm run test:report` |
-| Laporan ringkas non-teknis | `npm run report` lalu buka `report/index.html` |
+| **Semua test + laporan terbuka otomatis** | `npm run test:all` |
+| Laporan ringkas non-teknis (dari hasil terakhir) | `npm run report` lalu buka `report/index.html` |
 
 Hasil yang benar: tertulis `passed` dan **tidak ada** tulisan `failed`.
 
@@ -481,12 +482,13 @@ Isi halaman: status besar (hijau = semua lulus, merah = ada yang gagal), jumlah 
 Catatan: pada repositori **private**, GitHub Pages hanya tersedia di paket berbayar (Pro, Team, atau Enterprise), dan halamannya hanya dapat dibuka oleh anggota yang punya akses ke repositori. Pada repositori **public**, halaman dapat dibuka siapa saja yang punya link.
 
 ### 12.2 Membuat laporan di komputer sendiri
+Cara termudah, satu perintah:
 ```
-npm test
-npm run test:bdd
-npm run report
+npm run test:all
 ```
-Lalu buka file `report/index.html` dengan browser (klik dua kali).
+Perintah ini menjalankan semua test (Playwright dan Cucumber), membuat laporan, lalu **otomatis membuka laporan di browser** (Windows dan macOS). Tambahkan `-- --no-open` jika tidak ingin browser terbuka: `npm run test:all -- --no-open`.
+
+Cara manual: `npm test`, `npm run test:bdd`, `npm run report`, lalu buka `report/index.html`.
 
 ### 12.3 Jika laporan menunjukkan merah
 Jangan panik. Artinya ada pemeriksaan yang hasilnya berbeda dari harapan. Klik tautan laporan detail untuk melihat penyebabnya, lalu hubungi tim QA. Penyebab umum: API sedang bermasalah atau ada perubahan perilaku API.
