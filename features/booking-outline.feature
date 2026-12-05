@@ -1,7 +1,5 @@
 @outline
 Feature: Booking dengan data-driven (Scenario Outline + Examples)
-  Satu skenario dijalankan berulang kali, sekali untuk tiap baris pada tabel Examples.
-  Nilai di dalam <kurung siku> diganti dengan isi kolom yang sesuai.
 
   Scenario Outline: Membuat booking dengan berbagai data yang valid
     Given saya menggunakan layanan Restful-Booker
