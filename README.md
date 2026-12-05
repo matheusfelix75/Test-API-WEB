@@ -124,6 +124,7 @@ API_TOKEN=
 | Test Playwright (semua) | `npm test` |
 | Test Cucumber (skenario bahasa Indonesia) | `npm run test:bdd` |
 | Temuan yang sudah diketahui (`@known-issue`, diharapkan gagal) | `npm run test:known-issue` |
+| Buat ulang feature dari CSV | `npm run generate:features` |
 | Satu file saja | `npx playwright test api/tests/contoh/pokemon.spec.ts` |
 | Buka report visual | `npm run test:report` |
 | **Semua test + laporan terbuka otomatis** | `npm run test:all` |
@@ -212,6 +213,9 @@ Bagian `"scripts"` diisi:
 | `api/schemas/swagger.validator.ts` | Validasi response langsung dari Swagger |
 | `api/features/petstore.feature` | Skenario yang diturunkan dari Swagger |
 | `api/features/steps/petstore.steps.ts` | Kode di balik skenario Petstore |
+| `api/data/csv/petstore-pets.csv` | Data Examples dalam format CSV |
+| `api/features/templates/petstore-csv.feature.tpl` | Template skenario yang tabel Examples-nya diambil dari CSV |
+| `scripts/generate-features.js` | Menggabungkan template dan CSV menjadi file `.feature` |
 | `api/data/posts.data.ts` | Data contoh untuk test |
 | `api/tests/posts/posts.spec.ts` | Test Playwright untuk posts |
 | `api/tests/booking/booking.spec.ts` | Test lanjutan Playwright (Restful-Booker) |
@@ -476,6 +480,60 @@ Saat ini ketujuhnya **gagal** (memang diharapkan). Jika suatu saat lulus, artiny
 - Untuk mengirim JSON rusak, body dikirim sebagai `Buffer`. Teks biasa akan dibungkus Playwright menjadi string JSON yang valid.
 
 ---
+### 5.8 Data Examples dari file CSV (bisa diedit di Excel)
+
+Tabel `Examples` bisa diambil dari file CSV. Tim cukup mengedit data di Excel, tanpa menyentuh file `.feature`.
+
+**File yang terlibat**
+
+| File | Fungsi | Boleh diedit? |
+|---|---|---|
+| `api/data/csv/petstore-pets.csv` | Data uji | **Ya**, ini yang diubah sehari-hari |
+| `api/features/templates/petstore-csv.feature.tpl` | Skenario tanpa tabel Examples, berisi penanda `# examples-csv: ...` | Ya, jika langkah skenario berubah |
+| `api/features/generated/petstore-csv.feature` | Hasil gabungan template dan CSV | **Tidak**, dibuat ulang otomatis setiap run |
+| `scripts/generate-features.js` | Pembuat file hasil | Tidak perlu |
+
+**Cara kerja**
+1. `npm run test:bdd` (atau `npm run test:all`) otomatis menjalankan `npm run generate:features` lebih dulu.
+2. Skrip membaca setiap template, lalu mengganti baris `# examples-csv: <file>` dengan `Examples:` dan tabel dari CSV.
+3. Cucumber menjalankan file hasil. Setiap baris CSV tampil sebagai satu skenario di laporan.
+
+Folder `generated/` tidak disimpan di Git (`.gitignore`). Sumber datanya adalah file CSV.
+
+**Mengedit data di Excel**
+1. Buka `api/data/csv/petstore-pets.csv` dengan Excel.
+2. Baris pertama adalah judul kolom. Namanya harus sama dengan `<placeholder>` di template, misalnya `nama` dan `status`. Kolom tambahan seperti `keterangan` boleh ada dan hanya menjadi catatan.
+3. Tambah, ubah, atau hapus baris data.
+4. Simpan dengan **File > Save As > CSV UTF-8 (Comma delimited) (*.csv)**. Pilih "Keep Current Format" jika ditanya.
+5. Jalankan `npm run test:bdd`.
+
+Format yang didukung: pemisah koma (`,`) atau titik koma (`;`, bawaan Excel berbahasa Indonesia), dengan atau tanpa BOM, serta isi sel yang mengandung koma jika ditulis dalam tanda kutip (`"Kucing, Persia"`).
+
+Jika CSV salah, test berhenti dengan pesan yang jelas, contohnya:
+```
+api/data/csv/petstore-pets.csv: baris 4 punya 3 kolom, seharusnya 2 (sesuai baris judul)
+```
+
+**Membuat skenario CSV baru**
+1. Buat file data di `api/data/csv/`, misalnya `booking-harga.csv`.
+2. Buat template di `api/features/templates/`, misalnya `booking-harga.feature.tpl`. Tulis `Scenario Outline` seperti biasa, dan ganti tabel Examples dengan:
+   ```
+       # examples-csv: api/data/csv/booking-harga.csv
+   ```
+3. Jalankan `npm run test:bdd`.
+
+**Perintah**
+
+| Tujuan | Perintah |
+|---|---|
+| Buat ulang file hasil saja (cek isi tabel) | `npm run generate:features` |
+| Hanya skenario dari CSV | `npx cucumber-js --tags @csv` (jalankan `npm run generate:features` dulu) |
+
+Catatan:
+- Isi sel tidak boleh mengandung tanda kutip ganda (`"`), karena nilainya dipakai di dalam `"<nama>"` pada langkah skenario.
+- File Excel (`.xlsx`) tidak dipakai langsung. CSV dipilih karena perubahannya terlihat per baris saat review di Git, tidak butuh library tambahan, dan mudah diselesaikan jika dua orang mengedit bersamaan.
+
+---
 ## 6. Menambah test baru
 
 ### Cara A: Cucumber (paling mudah untuk non-teknis)
@@ -723,7 +781,8 @@ Setelah mengubah dependency, jalankan `npm run test:all`, lalu commit **`package
 │   │   └── petstore.requests.ts
 │   ├── data/                     # data test
 │   │   ├── booking.data.ts
-│   │   └── posts.data.ts
+│   │   ├── posts.data.ts
+│   │   └── csv/petstore-pets.csv  # data Examples, bisa diedit di Excel
 │   ├── schemas/                  # validasi struktur response
 │   │   ├── booking.schema.ts
 │   │   └── swagger.validator.ts
@@ -734,6 +793,9 @@ Setelah mengubah dependency, jalankan `npm run test:all`, lalu commit **`package
 │   │   ├── booking.feature
 │   │   ├── booking-outline.feature
 │   │   ├── petstore.feature
+│   │   ├── templates/            # template skenario + penanda CSV
+│   │   │   └── petstore-csv.feature.tpl
+│   │   ├── generated/            # hasil dari template + CSV (otomatis, tidak di Git)
 │   │   ├── steps/
 │   │   │   ├── pokemon.steps.ts
 │   │   │   ├── booking.steps.ts

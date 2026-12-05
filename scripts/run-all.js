@@ -8,7 +8,7 @@ const run = (cmd) => spawnSync(cmd, { stdio: 'inherit', shell: true }).status;
 console.log('\n=== 1/3 Menjalankan test Playwright ===');
 const pw = run('npx playwright test');
 console.log('\n=== 2/3 Menjalankan test Cucumber ===');
-const cu = run('npx cucumber-js');
+const cu = run('npm run test:bdd');
 
 console.log('\n=== 3/3 Membuat laporan ===');
 run('node scripts/build-report.js');

@@ -1,0 +1,7 @@
+nama,status,keterangan
+Doggie,available,nama biasa
+Kitty,pending,nama biasa
+Nemo,sold,nama biasa
+O'Malley,available,nama dengan tanda petik
+Zoë,pending,huruf beraksen
+"Kucing, Persia",sold,nama berisi koma (ditulis dalam tanda kutip)

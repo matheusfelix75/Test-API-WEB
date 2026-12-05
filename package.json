@@ -9,7 +9,10 @@
     "test:bdd": "cucumber-js",
     "report": "node scripts/build-report.js",
     "test:all": "node scripts/run-all.js",
-    "test:known-issue": "cucumber-js -p known_issue"
+    "test:known-issue": "cucumber-js -p known_issue",
+    "generate:features": "node scripts/generate-features.js",
+    "pretest:bdd": "npm run generate:features",
+    "pretest:known-issue": "npm run generate:features"
   },
   "keywords": [],
   "author": "",

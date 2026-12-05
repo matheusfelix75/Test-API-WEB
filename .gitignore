@@ -5,3 +5,4 @@ results/
 .env*
 !.env.example
 report/
+api/features/generated/
