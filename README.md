@@ -212,6 +212,8 @@ Bagian `"scripts"` diisi:
 | `api/data/booking.data.ts` | Pembuat data booking unik |
 | `features/booking.feature` | Skenario Cucumber untuk booking |
 | `features/steps/booking.steps.ts` | Kode di balik skenario booking |
+| `features/booking-outline.feature` | Skenario data-driven (Scenario Outline + Examples) |
+| `features/steps/booking-outline.steps.ts` | Kode di balik skenario data-driven |
 | `tests/contoh/pokemon.spec.ts` | Contoh untuk pemula |
 | `features/pokemon.feature` | Scenario Cucumber |
 | `features/steps/pokemon.steps.ts` | Kode di balik tiap kalimat skenario (Given, When, Then) |
@@ -329,6 +331,39 @@ Yang diuji dan mengapa penting:
 Perilaku khusus API ini (sudah disesuaikan di test): login dengan password salah membalas **200** dengan pesan `Bad credentials` (bukan 401), dan hapus berhasil membalas **201**. Pada API sungguhan, status code mengikuti kontrak dari tim developer.
 ---
 
+### 5.5 Data-driven dengan Scenario Outline: `features/booking-outline.feature`
+
+Satu skenario ditulis sekali, lalu dijalankan otomatis untuk setiap baris di tabel `Examples`. Nilai `<depan>` dalam skenario diganti dengan isi kolom `depan` pada tiap baris.
+
+```gherkin
+Scenario Outline: Login dengan berbagai kombinasi kredensial
+  Given saya menggunakan layanan Restful-Booker
+  When saya login dengan username "<username>" dan password "<password>"
+  Then login harus <hasil>
+
+  Examples:
+    | username | password    | hasil    |
+    | admin    | password123 | berhasil |
+    | admin    | salah       | ditolak  |
+    | salah    | password123 | ditolak  |
+```
+Contoh di atas dijalankan 3 kali. Menambah kasus uji cukup dengan menambah satu baris di tabel, tanpa menulis kode.
+
+| Outline | Yang diuji | Jumlah baris |
+|---|---|---|
+| Membuat booking data valid | Berbagai nama, harga, deposit, tanggal, dan karakter khusus. Response dicek terhadap data kiriman dan schema | 5 |
+| Booking tanpa field wajib | Setiap field wajib dihilangkan satu per satu, harapannya ditolak (500) | 5 |
+| Login berbagai kredensial | Kombinasi username dan password benar, salah, atau kosong | 5 |
+| Pencarian dengan filter | Filter `lastname`, dan gabungan `firstname,lastname` | 2 |
+| Ubah satu field (PATCH) | `firstname`, `lastname`, `additionalneeds`, `totalprice` | 4 |
+
+Temuan dari uji coba API ini yang perlu diketahui tim:
+- Field wajib yang hilang membalas **500** (error server), padahal seharusnya **400** (permintaan salah).
+- API menerima harga negatif, harga berupa teks, dan tanggal yang tidak valid dengan status **200**. Belum ada validasi data, jadi tidak ada skenario penolakan untuk kasus ini.
+
+Jalankan dengan `npm run test:bdd`. Hanya file ini: `npx cucumber-js --paths features/booking-outline.feature`.
+
+---
 ## 6. Menambah test baru
 
 ### Cara A: Cucumber (paling mudah untuk non-teknis)
@@ -573,8 +608,10 @@ Setelah mengubah dependency, jalankan `npm run test:all`, lalu commit **`package
 ├── features/
 │   ├── pokemon.feature
 │   ├── booking.feature
+│   ├── booking-outline.feature
 │   ├── steps/pokemon.steps.ts
 │   ├── steps/booking.steps.ts
+│   ├── steps/booking-outline.steps.ts
 │   └── support/world.ts
 ├── tests/
 │   ├── contoh/pokemon.spec.ts
