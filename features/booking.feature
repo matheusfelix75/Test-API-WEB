@@ -14,7 +14,7 @@ Feature: Pemesanan (Booking) pada Restful-Booker
 
   Scenario: Membuat booking baru
     Given saya menggunakan layanan Restful-Booker
-    When saya membuat booking baru atas nama "Budi" "Santoso" dengan total harga 500
+    When saya membuat booking baru atas nama "Budi" "Santoso" dengan total harga "500"
     Then status code harus 200
     And booking id harus terbentuk
     And data booking pada response harus sesuai dengan yang dikirim
@@ -44,10 +44,10 @@ Feature: Pemesanan (Booking) pada Restful-Booker
     Given saya menggunakan layanan Restful-Booker
     And saya sudah login sebagai admin
     And saya sudah memiliki sebuah booking
-    When saya mengubah booking menjadi nama depan "Updated" dengan total harga 999
+    When saya mengubah booking menjadi nama depan "Updated" dengan total harga "999"
     Then status code harus 200
     And nama depan pada response harus "Updated"
-    And total harga pada response harus 999
+    And total harga pada response harus "999"
 
   Scenario: Mengubah sebagian data booking (PATCH)
     Given saya menggunakan layanan Restful-Booker
@@ -75,9 +75,9 @@ Feature: Pemesanan (Booking) pada Restful-Booker
 
   Scenario Outline: Membuat booking dengan berbagai total harga
     Given saya menggunakan layanan Restful-Booker
-    When saya membuat booking baru atas nama "Andi" "Wijaya" dengan total harga <harga>
+    When saya membuat booking baru atas nama "Andi" "Wijaya" dengan total harga "<harga>"
     Then status code harus 200
-    And total harga pada response harus <harga>
+    And total harga pada response harus "<harga>"
 
     Examples:
       | harga |

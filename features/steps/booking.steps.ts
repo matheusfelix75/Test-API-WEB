@@ -32,9 +32,9 @@ When('saya login dengan username {string} dan password {string}', async function
 });
 
 When(
-  'saya membuat booking baru atas nama {string} {string} dengan total harga {int}',
-  async function (this: ApiWorld, depan: string, belakang: string, harga: number) {
-    this.bookingData = buildBooking({ firstname: depan, lastname: belakang, totalprice: harga });
+  'saya membuat booking baru atas nama {string} {string} dengan total harga {string}',
+  async function (this: ApiWorld, depan: string, belakang: string, harga: string) {
+    this.bookingData = buildBooking({ firstname: depan, lastname: belakang, totalprice: Number(harga) });
     this.response = await this.booking.create(this.bookingData);
     const body = await this.response.json();
     if (body.bookingid) {
@@ -57,9 +57,9 @@ When('saya mencari booking berdasarkan nama belakang booking tersebut', async fu
 });
 
 When(
-  'saya mengubah booking menjadi nama depan {string} dengan total harga {int}',
-  async function (this: ApiWorld, depan: string, harga: number) {
-    const baru = buildBooking({ firstname: depan, totalprice: harga });
+  'saya mengubah booking menjadi nama depan {string} dengan total harga {string}',
+  async function (this: ApiWorld, depan: string, harga: string) {
+    const baru = buildBooking({ firstname: depan, totalprice: Number(harga) });
     this.response = await this.booking.update(this.bookingId!, baru);
   },
 );
@@ -113,9 +113,9 @@ Then('nama belakang pada response tidak berubah', async function (this: ApiWorld
   expect((await this.response.json()).lastname).toBe(this.bookingData!.lastname);
 });
 
-Then('total harga pada response harus {int}', async function (this: ApiWorld, harga: number) {
+Then('total harga pada response harus {string}', async function (this: ApiWorld, harga: string) {
   const body = await this.response.json();
-  expect((body.booking ?? body).totalprice).toBe(harga);
+  expect((body.booking ?? body).totalprice).toBe(Number(harga));
 });
 
 Then('hasil pencarian harus memuat booking tersebut', async function (this: ApiWorld) {

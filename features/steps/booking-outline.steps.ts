@@ -6,12 +6,12 @@ import { buildBooking } from '../../api/data/booking.data';
 // Step khusus untuk booking-outline.feature (data-driven).
 
 When(
-  'saya membuat booking dengan nama depan {string}, nama belakang {string}, total harga {int}, deposit {word}, check-in {string}, check-out {string}',
-  async function (this: ApiWorld, depan: string, belakang: string, harga: number, deposit: string, checkin: string, checkout: string) {
+  'saya membuat booking dengan nama depan {string}, nama belakang {string}, total harga {string}, deposit {word}, check-in {string}, check-out {string}',
+  async function (this: ApiWorld, depan: string, belakang: string, harga: string, deposit: string, checkin: string, checkout: string) {
     this.bookingData = buildBooking({
       firstname: depan,
       lastname: belakang,
-      totalprice: harga,
+      totalprice: Number(harga),
       depositpaid: deposit === 'true',
       bookingdates: { checkin, checkout },
     });
@@ -62,4 +62,8 @@ When('saya mengubah field {string} booking menjadi {string}', async function (th
 Then('field {string} pada response harus {string}', async function (this: ApiWorld, field: string, nilai: string) {
   const body = await this.response.json();
   expect(String(body[field])).toBe(nilai);
+});
+
+Then('status code harus {string}', async function (this: ApiWorld, kode: string) {
+  expect(this.response.status()).toBe(Number(kode));
 });

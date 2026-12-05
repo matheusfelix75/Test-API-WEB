@@ -5,7 +5,7 @@ Feature: Booking dengan data-driven (Scenario Outline + Examples)
 
   Scenario Outline: Membuat booking dengan berbagai data yang valid
     Given saya menggunakan layanan Restful-Booker
-    When saya membuat booking dengan nama depan "<depan>", nama belakang "<belakang>", total harga <harga>, deposit <deposit>, check-in "<checkin>", check-out "<checkout>"
+    When saya membuat booking dengan nama depan "<depan>", nama belakang "<belakang>", total harga "<harga>", deposit <deposit>, check-in "<checkin>", check-out "<checkout>"
     Then status code harus 200
     And booking id harus terbentuk
     And data booking pada response harus sesuai dengan yang dikirim
@@ -26,7 +26,7 @@ Feature: Booking dengan data-driven (Scenario Outline + Examples)
     # Catatan: API ini membalas 500 (error server), bukan 400 (permintaan salah).
     Given saya menggunakan layanan Restful-Booker
     When saya membuat booking tanpa field "<field>"
-    Then status code harus <status>
+    Then status code harus "<status>"
 
     Examples:
       | field        | status |

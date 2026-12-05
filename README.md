@@ -429,6 +429,7 @@ ENV=staging npm test
 | Cucumber: `Cannot read properties of undefined (reading 'fileExists')` | Memakai `ts-node` | Pakai `tsx` (lihat bagian 4, langkah 4) |
 | Hasil `404` padahal alamat benar (Cucumber) | Path diawali `/` menimpa bagian `/api/v2` pada baseURL | Tulis baseURL berakhiran `/` (`.../api/v2/`) dan path tanpa `/` di depan (`pokemon/pikachu`) |
 | Editor: "was unable to find steps" | Ekstensi Cucumber mencari di folder yang salah | Pastikan `.vscode/settings.json` menunjuk ke `features/steps/**/*.ts` dan `features/**/*.feature`, lalu reload editor |
+| Editor: "was unable to find steps" hanya pada baris dengan `<placeholder>` di Scenario Outline | Editor tidak mengganti `<kolom>` dengan isi tabel, sehingga `{int}` tidak cocok dengan teks `<harga>` | Tulis angka pada placeholder dengan tanda kutip (`"<harga>"`) dan pakai `{string}` di step definition, lalu ubah ke angka dengan `Number(...)`. Test tetap berjalan normal walaupun warning muncul |
 | Test gagal dengan error jaringan | Tidak ada internet atau API publik sedang down | Cek koneksi, coba lagi beberapa menit kemudian |
 | Mac: "permission denied" | Izin folder | Pastikan folder berada di Documents milik Anda, jangan di folder sistem |
 
