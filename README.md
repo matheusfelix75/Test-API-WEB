@@ -16,6 +16,7 @@ Panduan ini untuk orang non-teknis. Ikuti urutan dari atas ke bawah. Tersedia un
 9. [Masalah umum dan solusinya](#9-masalah-umum-dan-solusinya)
 10. [Kamus istilah](#10-kamus-istilah)
 11. [Git: menyimpan dan membagikan pekerjaan](#11-git-menyimpan-dan-membagikan-pekerjaan)
+12. [Laporan online untuk non-teknis](#12-laporan-online-yang-bisa-dibaca-non-teknis-github-pages)
 
 ---
 
@@ -123,6 +124,7 @@ API_TOKEN=
 | Test Cucumber (skenario bahasa Indonesia) | `npm run test:bdd` |
 | Satu file saja | `npx playwright test tests/contoh/pokemon.spec.ts` |
 | Buka report visual | `npm run test:report` |
+| Laporan ringkas non-teknis | `npm run report` lalu buka `report/index.html` |
 
 Hasil yang benar: tertulis `passed` dan **tidak ada** tulisan `failed`.
 
@@ -459,6 +461,35 @@ Windows atau macOS akan membuka jendela login di browser. Jika diminta password,
 
 ### 11.7 Peringatan "LF will be replaced by CRLF"
 Di Windows, peringatan ini normal dan tidak berbahaya. Abaikan saja.
+
+---
+## 12. Laporan online yang bisa dibaca non-teknis (GitHub Pages)
+
+Setiap kali kode di-push ke `main` (dan otomatis Senin sampai Jumat pukul 08:00 WIB), GitHub menjalankan semua test lalu menerbitkan halaman laporan dengan alamat tetap:
+
+**https://matheusfelix75.github.io/Test-1/**
+
+Isi halaman: status besar (hijau = semua lulus, merah = ada yang gagal), jumlah lulus dan gagal, persentase keberhasilan, dan tabel setiap skenario dengan hasil dan waktunya. Tautan ke laporan teknis (Playwright dan Cucumber) ada di bagian bawah. Pembaca tidak perlu login atau install apa pun.
+
+### 12.1 Aktifkan sekali saja (oleh pemilik repositori)
+1. Buka repositori di GitHub, lalu **Settings**.
+2. Pilih **Pages** di menu kiri.
+3. Pada **Source**, pilih **GitHub Actions**.
+4. Buka tab **Actions**, pilih **API Test Report**, klik **Run workflow**.
+5. Tunggu sekitar 1 sampai 2 menit sampai hijau. Alamat laporan muncul di akhir proses.
+
+Catatan: pada repositori **private**, GitHub Pages hanya tersedia di paket berbayar (Pro, Team, atau Enterprise), dan halamannya hanya dapat dibuka oleh anggota yang punya akses ke repositori. Pada repositori **public**, halaman dapat dibuka siapa saja yang punya link.
+
+### 12.2 Membuat laporan di komputer sendiri
+```
+npm test
+npm run test:bdd
+npm run report
+```
+Lalu buka file `report/index.html` dengan browser (klik dua kali).
+
+### 12.3 Jika laporan menunjukkan merah
+Jangan panik. Artinya ada pemeriksaan yang hasilnya berbeda dari harapan. Klik tautan laporan detail untuk melihat penyebabnya, lalu hubungi tim QA. Penyebab umum: API sedang bermasalah atau ada perubahan perilaku API.
 
 ---
 ## Struktur project

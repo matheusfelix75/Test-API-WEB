@@ -3,6 +3,7 @@ module.exports = {
     paths: ['features/**/*.feature'],
     requireModule: ['tsx/cjs'],
     require: ['features/**/*.ts'],
-    format: ['progress-bar', 'html:results/cucumber-report.html'],
+    format: ['progress-bar', 'html:results/cucumber-report.html', 'json:results/cucumber.json'],
   },
 };
+

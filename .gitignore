@@ -4,3 +4,4 @@ test-results/
 results/
 .env*
 !.env.example
+report/
