@@ -1,7 +1,7 @@
 import { Given, When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import { ApiWorld } from '../support/world';
-import { BASE_URL } from '../../api/constants';
+import { BASE_URL } from '../../constants';
 import {
   deleteBooking,
   getAuthToken,
@@ -12,9 +12,9 @@ import {
   postCreateBooking,
   putBooking,
   toBookingBody,
-} from '../../api/requests/booking.requests';
-import { buildBooking } from '../../api/data/booking.data';
-import { bookingSchema, createdBookingSchema, validateSchema } from '../../api/schemas/booking.schema';
+} from '../../requests/booking.requests';
+import { buildBooking } from '../../data/booking.data';
+import { bookingSchema, createdBookingSchema, validateSchema } from '../../schemas/booking.schema';
 
 // ---------- GIVEN (persiapan) ----------
 

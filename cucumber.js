@@ -1,8 +1,8 @@
 module.exports = {
   default: {
-    paths: ['features/**/*.feature'],
+    paths: ['api/features/**/*.feature'],
     requireModule: ['tsx/cjs'],
-    require: ['features/**/*.ts'],
+    require: ['api/features/**/*.ts'],
     format: ['progress-bar', 'html:results/cucumber-report.html', 'json:results/cucumber.json'],
   },
 };

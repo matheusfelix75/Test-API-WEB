@@ -123,7 +123,7 @@ API_TOKEN=
 |---|---|
 | Test Playwright (semua) | `npm test` |
 | Test Cucumber (skenario bahasa Indonesia) | `npm run test:bdd` |
-| Satu file saja | `npx playwright test tests/contoh/pokemon.spec.ts` |
+| Satu file saja | `npx playwright test api/tests/contoh/pokemon.spec.ts` |
 | Buka report visual | `npm run test:report` |
 | **Semua test + laporan terbuka otomatis** | `npm run test:all` |
 | Laporan ringkas non-teknis (dari hasil terakhir) | `npm run report` lalu buka `report/index.html` |
@@ -176,11 +176,11 @@ npm i -D @cucumber/cucumber tsx ajv
 
 Windows:
 ```
-mkdir api\requests, api\data, api\schemas, tests\booking, tests\posts, tests\contoh, features\steps, features\support
+mkdir api\requests, api\data, api\schemas, api\tests\booking, api\tests\posts, api\tests\contoh, api\features\steps, api\features\support
 ```
 Mac:
 ```
-mkdir -p api/requests api/data api/schemas tests/booking tests/posts tests/contoh features/steps features/support
+mkdir -p api/requests api/data api/schemas api/tests/booking api/tests/posts api/tests/contoh api/features/steps api/features/support
 ```
 
 **Langkah 6. Tambah perintah singkat di `package.json`**
@@ -207,28 +207,28 @@ Bagian `"scripts"` diisi:
 | `api/requests/posts.requests.ts` | Satu fungsi per endpoint `/posts` |
 | `api/requests/pokemon.requests.ts` | Fungsi untuk PokeAPI |
 | `api/data/posts.data.ts` | Data contoh untuk test |
-| `tests/posts/posts.spec.ts` | Test Playwright untuk posts |
-| `tests/booking/booking.spec.ts` | Test lanjutan Playwright (Restful-Booker) |
+| `api/tests/posts/posts.spec.ts` | Test Playwright untuk posts |
+| `api/tests/booking/booking.spec.ts` | Test lanjutan Playwright (Restful-Booker) |
 | `api/requests/booking.requests.ts` | Satu fungsi per endpoint booking: login, token, CRUD |
 | `api/schemas/booking.schema.ts` | Validasi struktur response (JSON Schema) |
 | `api/data/booking.data.ts` | Pembuat data booking unik |
-| `features/booking.feature` | Skenario Cucumber untuk booking |
-| `features/steps/booking.steps.ts` | Kode di balik skenario booking |
-| `features/booking-outline.feature` | Skenario data-driven (Scenario Outline + Examples) |
-| `features/steps/booking-outline.steps.ts` | Kode di balik skenario data-driven |
-| `tests/contoh/pokemon.spec.ts` | Contoh untuk pemula |
-| `features/pokemon.feature` | Scenario Cucumber |
-| `features/steps/pokemon.steps.ts` | Kode di balik tiap kalimat skenario (Given, When, Then) |
-| `features/support/world.ts` | Data bersama antar step, koneksi API, dan pembersihan data |
+| `api/features/booking.feature` | Skenario Cucumber untuk booking |
+| `api/features/steps/booking.steps.ts` | Kode di balik skenario booking |
+| `api/features/booking-outline.feature` | Skenario data-driven (Scenario Outline + Examples) |
+| `api/features/steps/booking-outline.steps.ts` | Kode di balik skenario data-driven |
+| `api/tests/contoh/pokemon.spec.ts` | Contoh untuk pemula |
+| `api/features/pokemon.feature` | Scenario Cucumber |
+| `api/features/steps/pokemon.steps.ts` | Kode di balik tiap kalimat skenario (Given, When, Then) |
+| `api/features/support/world.ts` | Data bersama antar step, koneksi API, dan pembersihan data |
 | `cucumber.js` | Pengaturan Cucumber |
 
 Isi `cucumber.js`:
 ```js
 module.exports = {
   default: {
-    paths: ['features/**/*.feature'],
+    paths: ['api/features/**/*.feature'],
     requireModule: ['tsx/cjs'],
-    require: ['features/**/*.ts'],
+    require: ['api/features/**/*.ts'],
     format: ['progress-bar', 'html:results/cucumber-report.html'],
   },
 };
@@ -238,7 +238,7 @@ module.exports = {
 
 ## 5. Memahami contoh test
 
-### 5.1 Contoh Playwright: `tests/contoh/pokemon.spec.ts`
+### 5.1 Contoh Playwright: `api/tests/contoh/pokemon.spec.ts`
 
 API yang dipakai: PokeAPI (`https://pokeapi.co`), gratis tanpa login.
 
@@ -255,7 +255,7 @@ Test kedua adalah **tes negatif**: meminta Pokemon yang tidak ada dan mengharapk
 
 **Latihan:** ubah `toBe(25)` menjadi `toBe(26)`, jalankan lagi. Test akan gagal dan menunjukkan nilai yang diharapkan dibanding nilai asli. Kembalikan ke 25 setelahnya.
 
-### 5.2 Contoh Cucumber: `features/pokemon.feature`
+### 5.2 Contoh Cucumber: `api/features/pokemon.feature`
 
 ```gherkin
 Feature: Data Pokemon
@@ -284,12 +284,12 @@ Cara membacanya:
 | `Then` | Hasil yang diharapkan |
 | `And` | Tambahan dari baris sebelumnya |
 
-Setiap kalimat dihubungkan ke kode di `features/steps/pokemon.steps.ts`. Bagian `{string}` dan `{int}` mengambil nilai dari kalimat, misalnya `"pikachu"` atau `200`.
+Setiap kalimat dihubungkan ke kode di `api/features/steps/pokemon.steps.ts`. Bagian `{string}` dan `{int}` mengambil nilai dari kalimat, misalnya `"pikachu"` atau `200`.
 
 Berkas pendukung:
-- `features/support/world.ts` menyimpan data bersama antar step (response, ID booking). Koneksi API dibuat oleh step `Given`, dan ditutup otomatis setelah skenario selesai. Data booking yang dibuat juga dihapus otomatis.
+- `api/features/support/world.ts` menyimpan data bersama antar step (response, ID booking). Koneksi API dibuat oleh step `Given`, dan ditutup otomatis setelah skenario selesai. Data booking yang dibuat juga dihapus otomatis.
 
-### 5.3 Contoh Playwright lengkap CRUD: `tests/posts/posts.spec.ts`
+### 5.3 Contoh Playwright lengkap CRUD: `api/tests/posts/posts.spec.ts`
 
 Memakai API `https://jsonplaceholder.typicode.com` dan menguji 6 hal:
 
@@ -314,8 +314,8 @@ Perintah:
 
 | Tujuan | Perintah |
 |---|---|
-| Playwright (16 test) | `npx playwright test tests/booking` |
-| Cucumber (skenario di `features/booking.feature`) | `npm run test:bdd` |
+| Playwright (16 test) | `npx playwright test api/tests/booking` |
+| Cucumber (skenario di `api/features/booking.feature`) | `npm run test:bdd` |
 
 Yang diuji dan mengapa penting:
 
@@ -333,7 +333,7 @@ Yang diuji dan mengapa penting:
 Perilaku khusus API ini (sudah disesuaikan di test): login dengan password salah membalas **200** dengan pesan `Bad credentials` (bukan 401), dan hapus berhasil membalas **201**. Pada API sungguhan, status code mengikuti kontrak dari tim developer.
 ---
 
-### 5.5 Data-driven dengan Scenario Outline: `features/booking-outline.feature`
+### 5.5 Data-driven dengan Scenario Outline: `api/features/booking-outline.feature`
 
 Satu skenario ditulis sekali, lalu dijalankan otomatis untuk setiap baris di tabel `Examples`. Nilai `<depan>` dalam skenario diganti dengan isi kolom `depan` pada tiap baris.
 
@@ -394,14 +394,14 @@ const res = await patchBooking(request, { booking_id: 10, token, firstname: 'Bud
 
 Token dan ID booking **tidak disimpan di variabel global**. Di Playwright token dibuat per test lewat fixture, dan di Cucumber disimpan di `World` per skenario. Dengan begitu test yang berjalan paralel tidak saling menimpa.
 
-Catatan: `tests/contoh/pokemon.spec.ts` sengaja tetap memanggil API langsung, karena fungsinya sebagai contoh belajar paling sederhana.
+Catatan: `api/tests/contoh/pokemon.spec.ts` sengaja tetap memanggil API langsung, karena fungsinya sebagai contoh belajar paling sederhana.
 
 ---
 ## 6. Menambah test baru
 
 ### Cara A: Cucumber (paling mudah untuk non-teknis)
 
-1. Buka `features/pokemon.feature`, tambahkan skenario baru:
+1. Buka `api/features/pokemon.feature`, tambahkan skenario baru:
    ```gherkin
    Scenario: Minta data Charmander
      Given saya menggunakan layanan PokeAPI
@@ -417,7 +417,7 @@ Selama kalimatnya memakai pola yang sudah ada, **tidak perlu menulis kode**.
 
 1. Tambah endpoint di `api/routes.ts`, misalnya `USERS: '/users'` dan `USER_BY_ID: '/users/:user_id'`.
 2. Buat `api/requests/users.requests.ts` dengan satu fungsi per endpoint (salin pola dari `posts.requests.ts`).
-3. Buat `tests/users/users.spec.ts` berdasarkan `posts.spec.ts`.
+3. Buat `api/tests/users/users.spec.ts` berdasarkan `posts.spec.ts`.
 4. Jalankan `npm test`.
 
 ---
@@ -461,7 +461,7 @@ ENV=staging npm test
 | `Cannot find module` | Belum `npm install` | Jalankan `npm install` |
 | Cucumber: `Cannot read properties of undefined (reading 'fileExists')` | Memakai `ts-node` | Pakai `tsx` (lihat bagian 4, langkah 4) |
 | Hasil `404` padahal alamat benar (Cucumber) | Path diawali `/` menimpa bagian `/api/v2` pada baseURL | Tulis baseURL berakhiran `/` (`.../api/v2/`) dan path tanpa `/` di depan (`pokemon/pikachu`) |
-| Editor: "was unable to find steps" | Ekstensi Cucumber mencari di folder yang salah | Pastikan `.vscode/settings.json` menunjuk ke `features/steps/**/*.ts` dan `features/**/*.feature`, lalu reload editor |
+| Editor: "was unable to find steps" | Ekstensi Cucumber mencari di folder yang salah | Pastikan `.vscode/settings.json` menunjuk ke `api/features/steps/**/*.ts` dan `api/features/**/*.feature`, lalu reload editor |
 | Editor: "was unable to find steps" hanya pada baris dengan `<placeholder>` di Scenario Outline | Editor tidak mengganti `<kolom>` dengan isi tabel, sehingga `{int}` tidak cocok dengan teks `<harga>` | Tulis angka pada placeholder dengan tanda kutip (`"<harga>"`) dan pakai `{string}` di step definition, lalu ubah ke angka dengan `Number(...)`. Test tetap berjalan normal walaupun warning muncul |
 | Test gagal dengan error jaringan | Tidak ada internet atau API publik sedang down | Cek koneksi, coba lagi beberapa menit kemudian |
 | Mac: "permission denied" | Izin folder | Pastikan folder berada di Documents milik Anda, jangan di folder sistem |
@@ -573,7 +573,7 @@ Semua dependency di bawah ini hanya dipakai untuk pengujian (devDependencies). V
 | Package | Versi | Fungsi | Dipakai di |
 |---|---|---|---|
 | `@playwright/test` | ^1.65.2 | Mengirim request ke API, menjalankan test, dan membuat laporan. Juga menyediakan `expect` untuk pengecekan | Playwright dan Cucumber |
-| `@cucumber/cucumber` | ^13.3.0 | Menjalankan skenario berformat Given, When, Then dari file `.feature` | Folder `features/` |
+| `@cucumber/cucumber` | ^13.3.0 | Menjalankan skenario berformat Given, When, Then dari file `.feature` | Folder `api/features/` |
 | `ajv` | ^8.20.0 | Memvalidasi struktur response dengan JSON Schema | `api/schemas/` |
 | `dotenv` | ^18.0.10 | Membaca alamat API dan token dari file `.env.*` | `playwright.config.ts` |
 | `typescript` | ^7.0.2 | Bahasa pemrograman yang dipakai (`.ts`), memberi pengecekan tipe data | Seluruh kode |
@@ -632,29 +632,36 @@ Setelah mengubah dependency, jalankan `npm run test:all`, lalu commit **`package
 
 ```
 .
-├── api/
-│   ├── routes.ts
-│   ├── constants.ts
-│   ├── requests/posts.requests.ts
-│   ├── requests/booking.requests.ts
-│   ├── requests/pokemon.requests.ts
-│   ├── data/posts.data.ts
-│   ├── data/booking.data.ts
-│   └── schemas/booking.schema.ts
-├── features/
-│   ├── pokemon.feature
-│   ├── booking.feature
-│   ├── booking-outline.feature
-│   ├── steps/pokemon.steps.ts
-│   ├── steps/booking.steps.ts
-│   ├── steps/booking-outline.steps.ts
-│   └── support/world.ts
-├── tests/
-│   ├── contoh/pokemon.spec.ts
-│   ├── booking/booking.spec.ts
-│   └── posts/posts.spec.ts
-├── cucumber.js
-├── playwright.config.ts
+├── api/                          # semua yang berkaitan dengan API ada di sini
+│   ├── routes.ts                 # daftar endpoint
+│   ├── constants.ts              # base URL, akun contoh, batas waktu
+│   ├── requests/                 # satu fungsi per endpoint
+│   │   ├── booking.requests.ts
+│   │   ├── posts.requests.ts
+│   │   └── pokemon.requests.ts
+│   ├── data/                     # data test
+│   │   ├── booking.data.ts
+│   │   └── posts.data.ts
+│   ├── schemas/                  # validasi struktur response
+│   │   └── booking.schema.ts
+│   ├── features/                 # Cucumber (Given, When, Then)
+│   │   ├── pokemon.feature
+│   │   ├── booking.feature
+│   │   ├── booking-outline.feature
+│   │   ├── steps/
+│   │   │   ├── pokemon.steps.ts
+│   │   │   ├── booking.steps.ts
+│   │   │   └── booking-outline.steps.ts
+│   │   └── support/
+│   │       └── world.ts
+│   └── tests/                    # Playwright
+│       ├── contoh/pokemon.spec.ts
+│       ├── booking/booking.spec.ts
+│       └── posts/posts.spec.ts
+├── scripts/                      # pembuat laporan dan perintah test:all
+├── .github/workflows/            # GitHub Actions (laporan online)
+├── cucumber.js                   # konfigurasi Cucumber (harus di root)
+├── playwright.config.ts          # konfigurasi Playwright (harus di root)
 ├── tsconfig.json
 ├── .env.example
 └── package.json

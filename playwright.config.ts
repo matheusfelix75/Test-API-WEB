@@ -4,7 +4,7 @@ import dotenv from 'dotenv';
 dotenv.config({ path: `.env.${process.env.ENV || 'dev'}` });
 
 export default defineConfig({
-  testDir: './tests',
+  testDir: './api/tests',
   timeout: 30_000,
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

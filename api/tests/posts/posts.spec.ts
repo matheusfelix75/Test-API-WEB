@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
-import { getPosts, getPostById, postCreatePost, putPost, deletePost } from '../../api/requests/posts.requests';
-import { newPost } from '../../api/data/posts.data';
+import { getPosts, getPostById, postCreatePost, putPost, deletePost } from '../../requests/posts.requests';
+import { newPost } from '../../data/posts.data';
 
 test.describe('Posts API', () => {
   test('GET /posts returns list', async ({ request }) => {

@@ -1,8 +1,8 @@
 import { Given, When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import { ApiWorld } from '../support/world';
-import { BASE_URL } from '../../api/constants';
-import { getPokemonByName } from '../../api/requests/pokemon.requests';
+import { BASE_URL } from '../../constants';
+import { getPokemonByName } from '../../requests/pokemon.requests';
 
 Given('saya menggunakan layanan PokeAPI', async function (this: ApiWorld) {
   await this.connect(BASE_URL.POKEAPI);

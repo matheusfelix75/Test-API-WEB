@@ -1,6 +1,6 @@
 import { setWorldConstructor, World, After, setDefaultTimeout } from '@cucumber/cucumber';
 import { request, APIRequestContext, APIResponse } from '@playwright/test';
-import { BookingParameter, deleteBooking, getAuthToken } from '../../api/requests/booking.requests';
+import { BookingParameter, deleteBooking, getAuthToken } from '../../requests/booking.requests';
 
 setDefaultTimeout(30_000);
 

@@ -10,10 +10,10 @@ import {
   postCreateBooking,
   putBooking,
   toBookingBody,
-} from '../../api/requests/booking.requests';
-import { buildBooking } from '../../api/data/booking.data';
-import { bookingSchema, createdBookingSchema, validateSchema } from '../../api/schemas/booking.schema';
-import { BASE_URL, MOCK_DATA } from '../../api/constants';
+} from '../../requests/booking.requests';
+import { buildBooking } from '../../data/booking.data';
+import { bookingSchema, createdBookingSchema, validateSchema } from '../../schemas/booking.schema';
+import { BASE_URL, MOCK_DATA } from '../../constants';
 
 // Fixture: setiap test mendapat token sendiri (login otomatis), sehingga aman dijalankan paralel.
 const test = base.extend<{ token: string }>({

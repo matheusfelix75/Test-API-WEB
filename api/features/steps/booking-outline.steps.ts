@@ -1,8 +1,8 @@
 import { When, Then } from '@cucumber/cucumber';
 import { expect } from '@playwright/test';
 import { ApiWorld } from '../support/world';
-import { buildBooking } from '../../api/data/booking.data';
-import { BookingParameter, getBookingList, patchBooking, postCreateBooking } from '../../api/requests/booking.requests';
+import { buildBooking } from '../../data/booking.data';
+import { BookingParameter, getBookingList, patchBooking, postCreateBooking } from '../../requests/booking.requests';
 
 // Step khusus untuk booking-outline.feature (data-driven).
 
