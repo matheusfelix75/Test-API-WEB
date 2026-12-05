@@ -123,6 +123,7 @@ API_TOKEN=
 |---|---|
 | Test Playwright (semua) | `npm test` |
 | Test Cucumber (skenario bahasa Indonesia) | `npm run test:bdd` |
+| Temuan yang sudah diketahui (`@known-issue`, diharapkan gagal) | `npm run test:known-issue` |
 | Satu file saja | `npx playwright test api/tests/contoh/pokemon.spec.ts` |
 | Buka report visual | `npm run test:report` |
 | **Semua test + laporan terbuka otomatis** | `npm run test:all` |
@@ -206,6 +207,11 @@ Bagian `"scripts"` diisi:
 | `api/constants.ts` | Nilai tetap: base URL, akun contoh, batas waktu respons |
 | `api/requests/posts.requests.ts` | Satu fungsi per endpoint `/posts` |
 | `api/requests/pokemon.requests.ts` | Fungsi untuk PokeAPI |
+| `api/requests/petstore.requests.ts` | Fungsi untuk Swagger Petstore (pet dan order) |
+| `api/swagger/petstore.swagger.json` | Salinan dokumentasi Swagger Petstore |
+| `api/schemas/swagger.validator.ts` | Validasi response langsung dari Swagger |
+| `api/features/petstore.feature` | Skenario yang diturunkan dari Swagger |
+| `api/features/steps/petstore.steps.ts` | Kode di balik skenario Petstore |
 | `api/data/posts.data.ts` | Data contoh untuk test |
 | `api/tests/posts/posts.spec.ts` | Test Playwright untuk posts |
 | `api/tests/booking/booking.spec.ts` | Test lanjutan Playwright (Restful-Booker) |
@@ -397,6 +403,79 @@ Token dan ID booking **tidak disimpan di variabel global**. Di Playwright token 
 Catatan: `api/tests/contoh/pokemon.spec.ts` sengaja tetap memanggil API langsung, karena fungsinya sebagai contoh belajar paling sederhana.
 
 ---
+### 5.7 Test berdasarkan dokumentasi Swagger: Petstore
+
+API: **Swagger Petstore** (`https://petstore.swagger.io`), contoh resmi dari tim Swagger. Dokumentasinya (Swagger 2.0) disalin ke `api/swagger/petstore.swagger.json`, sehingga test tidak bergantung pada perubahan dokumen online.
+
+**Cara menyusun skenario dari Swagger**
+
+| Informasi di Swagger | Menjadi skenario |
+|---|---|
+| Method dan path, misalnya `POST /pet` | Skenario positif |
+| `enum` (status pet: available, pending, sold) | Satu baris `Examples` per nilai enum |
+| `responses` (404 Pet not found) | Skenario negatif dengan status dan pesan yang didokumentasikan |
+| `required`, `minimum`, tipe data | Skenario validasi input (lihat temuan di bawah) |
+| Definisi `Pet`, `Order` | Response divalidasi otomatis terhadap definisi tersebut |
+
+Setiap skenario di `api/features/petstore.feature` diberi komentar `# Swagger: ...` yang menunjukkan bagian dokumentasi yang menjadi dasarnya.
+
+**Validasi otomatis dari Swagger** (`api/schemas/swagger.validator.ts`)
+
+| Kalimat di feature | Yang dicek |
+|---|---|
+| `response harus sesuai definisi Swagger "Pet"` | Response cocok dengan definisi `Pet` |
+| `response harus sesuai dokumentasi Swagger "GET /pet/{petId}"` | Status code terdokumentasi untuk endpoint itu, dan body cocok dengan schema response-nya |
+
+Schema tidak ditulis ulang secara manual. Jika API atau Swagger berubah tanpa yang lain ikut diperbarui, test langsung gagal.
+
+**Skenario yang dibuat**
+
+| Scenario Outline | Baris Examples |
+|---|---|
+| Menambah pet dengan setiap status valid, lalu membacanya kembali | 3 |
+| Mencari pet berdasarkan status | 3 |
+| Mengubah nama dan status pet (PUT) | 3 |
+| Membaca pet yang tidak ada (404) | 3 |
+| Menghapus pet (Scenario biasa) | 1 |
+| Membuat order dengan setiap status valid, lalu membacanya kembali | 3 |
+
+Semua skenario di atas memakai `Background`, yaitu langkah `Given` yang otomatis dijalankan di awal setiap skenario dalam file itu.
+
+**Temuan: server tidak sesuai Swagger (`@known-issue`)**
+
+Hasil yang diharapkan diambil dari Swagger, lalu dibandingkan dengan perilaku asli server:
+
+| Kasus | Menurut Swagger | Aktual |
+|---|---|---|
+| Tambah pet tanpa `name` (wajib) | 405 | 200 |
+| Tambah pet tanpa `photoUrls` (wajib) | 405 | 200 |
+| Tambah pet dengan status di luar enum | 405 | 200 |
+| Tambah pet dengan JSON rusak | 405 | 400 |
+| Baca pet dengan id berupa teks | 400 | 404 |
+| Buat order dengan status di luar enum | 400 | 200 |
+| Baca order dengan id di bawah minimum (0) | 400 | 404 |
+
+Skenario ini ditandai `@known-issue`. Praktik umum QA untuk bug yang sudah diketahui: skenarionya tidak dihapus dan hasil yang salah tidak "dikunci" sebagai benar. Skenario dipisahkan agar run harian tetap hijau, dan tetap bisa dijalankan untuk mengecek apakah bug sudah diperbaiki:
+
+```
+npm run test:known-issue
+```
+Saat ini ketujuhnya **gagal** (memang diharapkan). Jika suatu saat lulus, artinya bug sudah diperbaiki dan tag `@known-issue` bisa dihapus.
+
+**Perintah**
+
+| Tujuan | Perintah |
+|---|---|
+| Hanya skenario Petstore | `npx cucumber-js --tags @petstore` |
+| Hanya temuan (diharapkan gagal) | `npm run test:known-issue` |
+
+**Catatan teknis**
+- Petstore adalah server publik bersama. ID pet dan order dibuat unik, dan semua data dihapus otomatis setelah skenario (hook `After` di `world.ts`).
+- Server kadang butuh waktu sebelum data baru terlihat. Step "membaca" dan "mencari" mengulang request hingga 10 detik.
+- Base URL `https://petstore.swagger.io/v2/` diakhiri `/` dan route ditulis tanpa `/` di depan (`pet/:pet_id`), agar bagian `/v2` tidak hilang.
+- Untuk mengirim JSON rusak, body dikirim sebagai `Buffer`. Teks biasa akan dibungkus Playwright menjadi string JSON yang valid.
+
+---
 ## 6. Menambah test baru
 
 ### Cara A: Cucumber (paling mudah untuk non-teknis)
@@ -463,6 +542,7 @@ ENV=staging npm test
 | Hasil `404` padahal alamat benar (Cucumber) | Path diawali `/` menimpa bagian `/api/v2` pada baseURL | Tulis baseURL berakhiran `/` (`.../api/v2/`) dan path tanpa `/` di depan (`pokemon/pikachu`) |
 | Editor: "was unable to find steps" | Ekstensi Cucumber mencari di folder yang salah | Pastikan `.vscode/settings.json` menunjuk ke `api/features/steps/**/*.ts` dan `api/features/**/*.feature`, lalu reload editor |
 | Editor: "was unable to find steps" hanya pada baris dengan `<placeholder>` di Scenario Outline | Editor tidak mengganti `<kolom>` dengan isi tabel, sehingga `{int}` tidak cocok dengan teks `<harga>` | Tulis angka pada placeholder dengan tanda kutip (`"<harga>"`) dan pakai `{string}` di step definition, lalu ubah ke angka dengan `Number(...)`. Test tetap berjalan normal walaupun warning muncul |
+| Error `ECONNRESET` | Server publik memutus koneksi sesaat | Cucumber otomatis mengulang 1 kali (`retry: 1` di `cucumber.js`). Jika tetap gagal, jalankan ulang beberapa saat lagi |
 | Test gagal dengan error jaringan | Tidak ada internet atau API publik sedang down | Cek koneksi, coba lagi beberapa menit kemudian |
 | Mac: "permission denied" | Izin folder | Pastikan folder berada di Documents milik Anda, jangan di folder sistem |
 
@@ -600,6 +680,7 @@ Browser untuk Playwright **tidak perlu** diunduh, karena yang diuji adalah API.
 | JSONPlaceholder | https://jsonplaceholder.typicode.com | Contoh CRUD posts |
 | PokeAPI | https://pokeapi.co | Contoh pemula |
 | Restful-Booker | https://restful-booker.herokuapp.com | Contoh lanjutan: login, token, booking |
+| Swagger Petstore | https://petstore.swagger.io | Contoh test berdasarkan dokumentasi Swagger |
 | GitHub dan GitHub Pages | https://github.com | Menyimpan kode dan menerbitkan laporan online |
 
 Layanan di atas milik pihak ketiga yang gratis dan publik. Jika salah satunya sedang down, test yang memakainya bisa gagal tanpa ada kesalahan di kode kita.
@@ -638,20 +719,26 @@ Setelah mengubah dependency, jalankan `npm run test:all`, lalu commit **`package
 │   ├── requests/                 # satu fungsi per endpoint
 │   │   ├── booking.requests.ts
 │   │   ├── posts.requests.ts
-│   │   └── pokemon.requests.ts
+│   │   ├── pokemon.requests.ts
+│   │   └── petstore.requests.ts
 │   ├── data/                     # data test
 │   │   ├── booking.data.ts
 │   │   └── posts.data.ts
 │   ├── schemas/                  # validasi struktur response
-│   │   └── booking.schema.ts
+│   │   ├── booking.schema.ts
+│   │   └── swagger.validator.ts
+│   ├── swagger/                  # salinan dokumentasi Swagger
+│   │   └── petstore.swagger.json
 │   ├── features/                 # Cucumber (Given, When, Then)
 │   │   ├── pokemon.feature
 │   │   ├── booking.feature
 │   │   ├── booking-outline.feature
+│   │   ├── petstore.feature
 │   │   ├── steps/
 │   │   │   ├── pokemon.steps.ts
 │   │   │   ├── booking.steps.ts
-│   │   │   └── booking-outline.steps.ts
+│   │   │   ├── booking-outline.steps.ts
+│   │   │   └── petstore.steps.ts
 │   │   └── support/
 │   │       └── world.ts
 │   └── tests/                    # Playwright

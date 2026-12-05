@@ -3,6 +3,8 @@ export const BASE_URL = {
   BOOKER: process.env.BOOKER_URL ?? 'https://restful-booker.herokuapp.com',
   // Diakhiri "/" supaya path "pokemon/..." tidak menimpa bagian /api/v2
   POKEAPI: 'https://pokeapi.co/api/v2/',
+  // Diakhiri "/" supaya path "pet/..." tidak menimpa bagian /v2
+  PETSTORE: process.env.PETSTORE_URL ?? 'https://petstore.swagger.io/v2/',
 };
 
 export const MOCK_DATA = {

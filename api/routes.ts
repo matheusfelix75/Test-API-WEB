@@ -12,4 +12,12 @@ export const ROUTES = {
 
   // PokeAPI. Tanpa "/" di depan karena base URL-nya memiliki path (/api/v2/).
   POKEMON_BY_NAME: 'pokemon/:name',
+
+  // Swagger Petstore. Tanpa "/" di depan karena base URL-nya memiliki path (/v2/).
+  // Di Swagger ditulis /pet/{petId}; di sini placeholder memakai format :pet_id.
+  PET: 'pet',
+  PET_BY_ID: 'pet/:pet_id',
+  PET_FIND_BY_STATUS: 'pet/findByStatus',
+  STORE_ORDER: 'store/order',
+  STORE_ORDER_BY_ID: 'store/order/:order_id',
 };
