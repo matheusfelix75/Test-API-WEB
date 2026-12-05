@@ -17,7 +17,7 @@ run('node scripts/build-report.js');
 const file = path.resolve('report', 'index.html');
 if (!process.env.CI && !process.argv.includes('--no-open')) {
   const opener =
-    process.platform === 'win32' ? ['cmd', ['/c', 'start', '""', file]]
+    process.platform === 'win32' ? ['cmd', ['/c', 'start', '', file]]
     : process.platform === 'darwin' ? ['open', [file]]
     : ['xdg-open', [file]];
   spawn(opener[0], opener[1], { stdio: 'ignore', detached: true }).unref();
@@ -26,4 +26,5 @@ if (!process.env.CI && !process.argv.includes('--no-open')) {
 
 // Kode keluar 1 jika ada test gagal (berguna untuk CI)
 process.exit(pw || cu ? 1 : 0);
+
 
