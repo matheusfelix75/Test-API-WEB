@@ -15,6 +15,7 @@ Panduan ini untuk orang non-teknis. Ikuti urutan dari atas ke bawah. Tersedia un
 8. [Melihat report](#8-melihat-report)
 9. [Masalah umum dan solusinya](#9-masalah-umum-dan-solusinya)
 10. [Kamus istilah](#10-kamus-istilah)
+11. [Git: menyimpan dan membagikan pekerjaan](#11-git-menyimpan-dan-membagikan-pekerjaan)
 
 ---
 
@@ -162,19 +163,20 @@ npm i -D @playwright/test dotenv typescript @types/node
 
 **Langkah 4. Install Cucumber**
 ```
-npm i -D @cucumber/cucumber tsx
+npm i -D @cucumber/cucumber tsx ajv
 ```
+> `ajv` dipakai untuk validasi struktur response (JSON Schema).
 > Catatan: kita memakai `tsx`, bukan `ts-node`, karena `ts-node` tidak cocok dengan versi TypeScript terbaru dan menimbulkan error `Cannot read properties of undefined (reading 'fileExists')`.
 
 **Langkah 5. Buat struktur folder**
 
 Windows:
 ```
-mkdir api\clients, api\fixtures, api\data, tests\posts, tests\contoh, features\steps, features\support
+mkdir api\clients, api\fixtures, api\data, api\schemas, tests\booking, tests\posts, tests\contoh, features\steps, features\support
 ```
 Mac:
 ```
-mkdir -p api/clients api/fixtures api/data tests/posts tests/contoh features/steps features/support
+mkdir -p api/clients api/fixtures api/data api/schemas tests/booking tests/posts tests/contoh features/steps features/support
 ```
 
 **Langkah 6. Tambah perintah singkat di `package.json`**
@@ -200,10 +202,16 @@ Bagian `"scripts"` diisi:
 | `api/fixtures/index.ts` | Menyediakan client agar mudah dipakai di test |
 | `api/data/posts.data.ts` | Data contoh untuk test |
 | `tests/posts/posts.spec.ts` | Test Playwright untuk posts |
+| `tests/booking/booking.spec.ts` | Test lanjutan Playwright (Restful-Booker) |
+| `api/clients/booking.client.ts` | Client booking: login, token, CRUD |
+| `api/schemas/booking.schema.ts` | Validasi struktur response (JSON Schema) |
+| `api/data/booking.data.ts` | Pembuat data booking unik |
+| `features/booking.feature` | Skenario Cucumber untuk booking |
+| `features/steps/booking.steps.ts` | Kode di balik skenario booking |
 | `tests/contoh/pokemon.spec.ts` | Contoh untuk pemula |
 | `features/pokemon.feature` | Scenario Cucumber |
 | `features/steps/pokemon.steps.ts` | Kode di balik tiap kalimat skenario (Given, When, Then) |
-| `features/support/world.ts` | Setup koneksi API untuk Cucumber |
+| `features/support/world.ts` | Data bersama antar step, koneksi API, dan pembersihan data |
 | `cucumber.js` | Pengaturan Cucumber |
 
 Isi `cucumber.js`:
@@ -271,7 +279,7 @@ Cara membacanya:
 Setiap kalimat dihubungkan ke kode di `features/steps/pokemon.steps.ts`. Bagian `{string}` dan `{int}` mengambil nilai dari kalimat, misalnya `"pikachu"` atau `200`.
 
 Berkas pendukung:
-- `features/support/world.ts` membuat koneksi API sebelum tiap skenario dan menutupnya setelah selesai. Hasil response disimpan di sana supaya bisa dibaca step berikutnya.
+- `features/support/world.ts` menyimpan data bersama antar step (response, ID booking). Koneksi API dibuat oleh step `Given`, dan ditutup otomatis setelah skenario selesai. Data booking yang dibuat juga dihapus otomatis.
 
 ### 5.3 Contoh Playwright lengkap CRUD: `tests/posts/posts.spec.ts`
 
@@ -288,6 +296,33 @@ Memakai API `https://jsonplaceholder.typicode.com` dan menguji 6 hal:
 
 Metode HTTP singkatnya: **GET** ambil data, **POST** buat data, **PUT** ubah data, **DELETE** hapus data.
 
+---
+
+### 5.4 Contoh lanjutan: Restful-Booker (login, token, alur lengkap)
+
+API: `https://restful-booker.herokuapp.com` (publik, gratis). Cocok untuk latihan karena mirip kasus nyata: ada login, token, dan data yang saling berkaitan.
+
+Perintah:
+
+| Tujuan | Perintah |
+|---|---|
+| Playwright (16 test) | `npx playwright test tests/booking` |
+| Cucumber (skenario di `features/booking.feature`) | `npm run test:bdd` |
+
+Yang diuji dan mengapa penting:
+
+| Topik | Penjelasan |
+|---|---|
+| Autentikasi | Login dulu, ambil token, lalu kirim token di request yang butuh izin |
+| Validasi schema | Seluruh struktur response dicek (nama field, tipe data, format tanggal), bukan hanya beberapa nilai |
+| Setup dan teardown | Tiap test membuat datanya sendiri dan menghapusnya setelah selesai, sehingga test tidak saling mengganggu |
+| Tes negatif dan keamanan | Hapus atau ubah data tanpa token harus ditolak (403). ID tidak ada harus 404 |
+| PUT vs PATCH | PUT mengganti seluruh data. PATCH hanya mengubah field yang dikirim |
+| Pencarian | Filter berdasarkan nama belakang harus menemukan data yang baru dibuat |
+| Response time | Respons harus di bawah 3 detik |
+| Data-driven | Satu test dijalankan dengan banyak nilai (di Cucumber: `Scenario Outline` + tabel `Examples`) |
+
+Perilaku khusus API ini (sudah disesuaikan di test): login dengan password salah membalas **200** dengan pesan `Bad credentials` (bukan 401), dan hapus berhasil membalas **201**. Pada API sungguhan, status code mengikuti kontrak dari tim developer.
 ---
 
 ## 6. Menambah test baru
@@ -379,20 +414,73 @@ ENV=staging npm test
 
 ---
 
+## 11. Git: menyimpan dan membagikan pekerjaan
+
+Git menyimpan riwayat perubahan, dan GitHub menjadi tempat berbagi dengan tim.
+
+### 11.1 Install Git (sekali saja)
+
+**Windows:** unduh dari https://git-scm.com/download/win, lalu klik **Next** sampai selesai.
+**macOS:** buka Terminal, ketik `git --version`. Jika belum ada, macOS menawarkan install otomatis, pilih **Install**.
+
+Cek: `git --version` harus menampilkan nomor versi.
+
+### 11.2 Atur identitas (sekali saja)
+```
+git config --global user.name "Nama Anda"
+git config --global user.email "email@perusahaan.com"
+```
+
+### 11.3 Ambil project dari GitHub (untuk orang baru di tim)
+```
+git clone https://github.com/matheusfelix75/Test-1.git
+cd Test-1
+npm install
+```
+Lalu salin `.env.example` menjadi `.env.dev` (lihat bagian 3.3).
+
+### 11.4 Alur kerja harian
+```
+git pull                         # ambil perubahan terbaru
+git checkout -b nama-fitur       # buat branch kerja sendiri
+# ... ubah atau tambah test ...
+git status                       # lihat file yang berubah
+git add .                        # siapkan perubahan
+git commit -m "pesan singkat"    # simpan perubahan
+git push -u origin nama-fitur    # kirim ke GitHub
+```
+Setelah itu buka GitHub dan buat **Pull Request** agar rekan tim bisa me-review sebelum digabung ke `main`.
+
+### 11.5 Login GitHub saat push pertama
+Windows atau macOS akan membuka jendela login di browser. Jika diminta password, pakai **Personal Access Token** (bukan password akun): GitHub → Settings → Developer settings → Personal access tokens.
+
+### 11.6 Yang tidak boleh masuk Git
+`.gitignore` sudah mengabaikan `.env.*` (berisi token), `node_modules`, `results`, dan `playwright-report`. Jangan menghapus aturan itu. Jika token pernah ter-commit, segera ganti token tersebut.
+
+### 11.7 Peringatan "LF will be replaced by CRLF"
+Di Windows, peringatan ini normal dan tidak berbahaya. Abaikan saja.
+
+---
 ## Struktur project
 
 ```
 .
 ├── api/
 │   ├── clients/posts.client.ts
+│   ├── clients/booking.client.ts
 │   ├── data/posts.data.ts
+│   ├── data/booking.data.ts
+│   ├── schemas/booking.schema.ts
 │   └── fixtures/index.ts
 ├── features/
 │   ├── pokemon.feature
+│   ├── booking.feature
 │   ├── steps/pokemon.steps.ts
+│   ├── steps/booking.steps.ts
 │   └── support/world.ts
 ├── tests/
 │   ├── contoh/pokemon.spec.ts
+│   ├── booking/booking.spec.ts
 │   └── posts/posts.spec.ts
 ├── cucumber.js
 ├── playwright.config.ts

@@ -3,8 +3,7 @@ import { expect } from '@playwright/test';
 import { ApiWorld } from '../support/world';
 
 Given('saya menggunakan layanan PokeAPI', async function (this: ApiWorld) {
-  // Koneksi sudah disiapkan di features/support/world.ts (hook Before).
-  expect(this.api).toBeDefined();
+  await this.connect('https://pokeapi.co/api/v2/');
 });
 
 When('saya meminta data pokemon {string}', async function (this: ApiWorld, nama: string) {
@@ -22,4 +21,5 @@ Then('nama pokemon harus {string}', async function (this: ApiWorld, nama: string
 Then('tipe pokemon harus {string}', async function (this: ApiWorld, tipe: string) {
   expect((await this.response.json()).types[0].type.name).toBe(tipe);
 });
+
 
